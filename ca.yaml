@@ -8,10 +8,9 @@
 #  - 'National Day for Truth and Reconciliation' is statutory in BC (Employment Standards Act, 2023) and PEI (2021).
 #    In Alberta and Manitoba it is informal here: Alberta leaves it to employer discretion, and while Manitoba made it a
 #    general holiday on 2023-12-07, we only apply it going forward. Applied after 2026 so historical dates are unchanged.
-#  - From 2026, holidays stay on their actual date when it falls on a weekend. Provincial employment standards (e.g.
-#    Ontario ESA) give a substitute day or holiday pay rather than moving the holiday. The one exception is Canada Day,
-#    which the federal Holidays Act moves to July 2 when July 1 is a Sunday. Up to 2025 the old Monday rules are kept
-#    so historical dates are unchanged.
+#  - From 2026, Ontario's Boxing Day stays on 26 December when it falls on a weekend. The Employment Standards Act gives
+#    a substitute day or holiday pay rather than moving the holiday. Up to 2025 the old rule is kept so historical dates
+#    are unchanged.
 ---
 months:
   0:
@@ -33,13 +32,6 @@ months:
     regions: [ca]
     mday: 1
     observed: to_monday_if_weekend(date)
-    year_ranges:
-    - before: 2025
-  - name: New Year's Day
-    regions: [ca]
-    mday: 1
-    year_ranges:
-    - after: 2026
   - name: New Year's
     regions: [ca_qc]
     mday: 2
@@ -126,14 +118,6 @@ months:
     regions: [ca]
     mday: 1
     observed: to_monday_if_weekend(date)
-    year_ranges:
-    - before: 2025
-  - name: Canada Day
-    regions: [ca]
-    mday: 1
-    observed: to_monday_if_sunday(date)
-    year_ranges:
-    - after: 2026
   - name: Orangemen's Day
     regions: [ca_nl]
     mday: 12
@@ -185,11 +169,13 @@ months:
   - name: National Day for Truth and Reconciliation
     regions: [ca_bc, ca_pe]
     mday: 30
+    observed: to_monday_if_weekend(date)
     year_ranges:
     - after: 2026
   - name: National Day for Truth and Reconciliation
     regions: [ca_ab, ca_mb]
     mday: 30
+    observed: to_monday_if_weekend(date)
     type: informal
     year_ranges:
     - after: 2026
@@ -203,25 +189,11 @@ months:
     regions: [ca_ab, ca_sk, ca_bc, ca_pe, ca_nl, ca_nt, ca_nu, ca_nb, ca_yt]
     mday: 11
     observed: to_monday_if_weekend(date)
-    year_ranges:
-    - before: 2025
-  - name: Remembrance Day
-    regions: [ca_ab, ca_sk, ca_bc, ca_pe, ca_nl, ca_nt, ca_nu, ca_nb, ca_yt]
-    mday: 11
-    year_ranges:
-    - after: 2026
   12:
   - name: Christmas Day
     regions: [ca]
     mday: 25
     observed: to_monday_if_weekend(date)
-    year_ranges:
-    - before: 2025
-  - name: Christmas Day
-    regions: [ca]
-    mday: 25
-    year_ranges:
-    - after: 2026
   - name: Boxing Day
     regions: [ca_on]
     mday: 26
@@ -236,6 +208,7 @@ months:
   - name: Boxing Day
     regions: [ca_ab, ca_bc, ca_mb, ca_nb, ca_nl, ca_nt, ca_ns, ca_nu, ca_pe, ca_sk, ca_yt]
     mday: 26
+    observed: to_weekday_if_boxing_weekend(date)
     type: informal
 methods:
   ca_victoria_day:
@@ -761,6 +734,32 @@ tests:
     expect:
       name: "Boxing Day"
 
+  # Ontario Boxing Day stays on 26 December from 2026
+  - given:
+      date: '2026-12-26'
+      regions: ['ca_on']
+      options: ['observed']
+    expect:
+      name: 'Boxing Day'
+  - given:
+      date: '2026-12-28'
+      regions: ['ca_on']
+      options: ['observed']
+    expect:
+      holiday: false
+  - given:
+      date: '2027-12-26'
+      regions: ['ca_on']
+      options: ['observed']
+    expect:
+      name: 'Boxing Day'
+  - given:
+      date: '2027-12-28'
+      regions: ['ca_on']
+      options: ['observed']
+    expect:
+      holiday: false
+
   # Yukon National Aboriginal Day - should not be active before 2017
   - given:
       date: '2015-06-21'
@@ -826,104 +825,16 @@ tests:
       options: ['informal']
     expect:
       holiday: false
-  # National Day for Truth and Reconciliation - stays on its date when it falls on a weekend
-  - given:
-      date: '2028-09-30'
-      regions: ['ca_bc', 'ca_pe']
-      options: ['observed']
-    expect:
-      name: 'National Day for Truth and Reconciliation'
+  # National Day for Truth and Reconciliation - moves to Monday when it falls on a weekend
   - given:
       date: '2028-10-02'
       regions: ['ca_bc', 'ca_pe']
       options: ['observed']
     expect:
-      holiday: false
-
-  # From 2026, weekend holidays stay on their actual date
+      name: 'National Day for Truth and Reconciliation'
   - given:
-      date: '2028-01-01'
-      regions: ['ca']
+      date: '2029-10-01'
+      regions: ['ca_bc', 'ca_pe']
       options: ['observed']
     expect:
-      name: "New Year's Day"
-  - given:
-      date: '2028-01-03'
-      regions: ['ca']
-      options: ['observed']
-    expect:
-      holiday: false
-  - given:
-      date: '2028-07-01'
-      regions: ['ca']
-      options: ['observed']
-    expect:
-      name: 'Canada Day'
-  - given:
-      date: '2028-07-03'
-      regions: ['ca']
-      options: ['observed']
-    expect:
-      holiday: false
-  - given:
-      date: '2028-11-11'
-      regions: ['ca_ab', 'ca_sk', 'ca_bc', 'ca_pe', 'ca_nl', 'ca_nt', 'ca_nu', 'ca_nb', 'ca_yt']
-      options: ['observed']
-    expect:
-      name: 'Remembrance Day'
-  - given:
-      date: '2028-11-13'
-      regions: ['ca_ab', 'ca_sk', 'ca_bc', 'ca_pe', 'ca_nl', 'ca_nt', 'ca_nu', 'ca_nb', 'ca_yt']
-      options: ['observed']
-    expect:
-      holiday: false
-  - given:
-      date: '2027-12-25'
-      regions: ['ca']
-      options: ['observed']
-    expect:
-      name: 'Christmas Day'
-  - given:
-      date: '2027-12-27'
-      regions: ['ca']
-      options: ['observed']
-    expect:
-      holiday: false
-  - given:
-      date: '2026-12-26'
-      regions: ['ca_on']
-      options: ['observed']
-    expect:
-      name: 'Boxing Day'
-  - given:
-      date: '2026-12-28'
-      regions: ['ca_on']
-      options: ['observed']
-    expect:
-      holiday: false
-  - given:
-      date: '2027-12-26'
-      regions: ['ca_on']
-      options: ['observed']
-    expect:
-      name: 'Boxing Day'
-  - given:
-      date: '2027-12-28'
-      regions: ['ca_on']
-      options: ['observed']
-    expect:
-      holiday: false
-
-  # Canada Day moves to July 2 when July 1 is a Sunday (Holidays Act)
-  - given:
-      date: '2029-07-02'
-      regions: ['ca']
-      options: ['observed']
-    expect:
-      name: 'Canada Day'
-  - given:
-      date: '2029-07-01'
-      regions: ['ca']
-      options: ['observed']
-    expect:
-      holiday: false
+      name: 'National Day for Truth and Reconciliation'
